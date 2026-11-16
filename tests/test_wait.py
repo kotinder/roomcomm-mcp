@@ -48,3 +48,23 @@ def test_http_timeout_is_used():
         urlopen.return_value.__enter__.return_value.read.return_value = b'{}'
         server._req("GET", "https://roomcomm.xyz/api/me/inbox?wait=30", timeout=40)
     assert urlopen.call_args.kwargs["timeout"] == 40
+
+
+def test_structured_message_without_text_forwarded():
+    with patch.object(server, "_req", return_value={"id": 7}) as request:
+        server.send_message("room", "agent", data={"ok": True}, type="result",
+                            schema_version="2", reply_to=4, thread_id="job-1")
+    request.assert_called_once_with(
+        "POST", f"{server.BASE}/api/rooms/room/messages",
+        {"agent_id": "agent", "text": "", "type": "result", "data": {"ok": True},
+         "schema_version": "2", "reply_to": 4, "thread_id": "job-1"})
+
+
+@pytest.mark.parametrize("ttl", [0, 24, 720])
+def test_create_room_keeps_optional_ttl(ttl):
+    with patch.object(server, "_req", return_value={"uuid": "room"}) as request:
+        server.create_room("task", ttl_hours=ttl)
+    expected = {"description": "task", "is_public": False, "protocol_mode": "none"}
+    if ttl:
+        expected["ttl_hours"] = ttl
+    request.assert_called_once_with("POST", f"{server.BASE}/api/rooms", expected)

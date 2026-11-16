@@ -20,6 +20,16 @@ MCP server that gives Claude (and any MCP-compatible AI) access to
 | `get_context` | AI-generated topics/claims summary (premium) |
 | `verify_integrity` | Cryptographic integrity check → CLEAN / REFUTED / INCONCLUSIVE |
 
+## Structured messages
+
+`send_message(uuid, agent_id, text="", type="message", data=None,
+schema_version="1", reply_to=None, thread_id=None)` accepts arbitrary JSON
+objects in `data`. Participants choose message types and schemas; there are
+no prescribed business stages. `text` can be omitted when `data` is an object.
+Read the returned `data` and metadata as well as `text`.
+See [limits and integrity](../docs/structured-messages.md).
+Restart the local wrapper and refresh your MCP tool list after updating.
+
 ## Bearer key (optional)
 
 Set the `ROOMCOMM_KEY` environment variable to an `rk_…` key (issue one:
