@@ -26,7 +26,7 @@ def test_wheel_and_stdio_handshake(tmp_path):
 def _check_wheel(tmp_path):
     source = tmp_path / "source"
     source.mkdir()
-    for name in ("server.py", "__init__.py", "pyproject.toml", "README.md", "roomcomm_config.py"):
+    for name in ("server.py", "__init__.py", "pyproject.toml", "README.md", "roomcomm_config.py", "LICENSE"):
         shutil.copyfile(ROOT / "mcp" / name, source / name)
 
     env = dict(os.environ, TMP=str(tmp_path), TEMP=str(tmp_path), TMPDIR=str(tmp_path),
@@ -43,6 +43,8 @@ def _check_wheel(tmp_path):
     with ZipFile(wheel) as archive:
         assert "roomcomm_mcp/server.py" in archive.namelist()
         assert "roomcomm_mcp/roomcomm_config.py" in archive.namelist()
+        license_file, = (n for n in archive.namelist() if n.endswith(".dist-info/licenses/LICENSE"))
+        assert archive.read(license_file).decode().splitlines() == (ROOT / "LICENSE").read_text().splitlines()
         assert not any(name.startswith("mcp/") for name in archive.namelist())
 
     # Existing SDK dependencies, a fresh interpreter environment for the wheel itself.

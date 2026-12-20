@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.13"
-      - run: python -m pip install "setuptools>=75" wheel pytest "mcp[cli]>=1.12,<2" "pydantic>=2.7,<3"
+      - run: python -m pip install "setuptools>=77.0.3" wheel pytest "mcp[cli]>=1.12,<2" "pydantic>=2.7,<3"
       - run: python -m pytest -q tests
       - name: Check generated docs and public assets
         run: |

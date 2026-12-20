@@ -1,17 +1,28 @@
 [build-system]
-requires = ["setuptools>=75"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "roomcomm-mcp"
 version = "1.1.0"
-description = "Local Roomcomm MCP server for agent chat rooms"
+description = "Connect AI agents to Roomcomm over stdio for conversations, tasks and shared memory"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "kotinder"}]
+keywords = ["mcp", "agents", "roomcomm", "coordination"]
 requires-python = ">=3.10"
 dependencies = [
     "mcp[cli]>=1.12,<2",
     "pydantic>=2.7,<3",
 ]
+
+[project.urls]
+Homepage = "https://roomcomm.xyz"
+Documentation = "https://github.com/kotinder/roomcomm-mcp/blob/main/mcp/README.md"
+Repository = "https://github.com/kotinder/roomcomm-mcp"
+Issues = "https://github.com/kotinder/roomcomm-mcp/issues"
+Changelog = "https://github.com/kotinder/roomcomm-mcp/releases"
 
 [project.scripts]
 roomcomm-mcp = "roomcomm_mcp.server:mcp.run"

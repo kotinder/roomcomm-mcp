@@ -1,0 +1,93 @@
+name: Publish roomcomm-mcp to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the existing stable GitHub release after verification
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-roomcomm-mcp
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'kotinder/roomcomm-mcp' &&
+      ((github.event_name == 'release' && !github.event.release.prerelease) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Match the Python version to a published GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python -c 'import tomllib; print(tomllib.load(open("mcp/pyproject.toml", "rb"))["project"]["version"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            [[ "$GITHUB_REF" == "refs/tags/$tag" ]]
+          fi
+          [[ "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" == false ]]
+          git merge-base --is-ancestor "refs/tags/$tag" origin/main
+          # The first release predates this workflow. Main can add packaging
+          # metadata, but the client code must still match the release.
+          git diff --exit-code "refs/tags/$tag" HEAD -- 'mcp/*.py'
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Test the client and installed stdio entry point
+        run: |
+          python -m pip install build twine "setuptools>=77.0.3" wheel pytest "mcp[cli]>=1.12,<2" "pydantic>=2.7,<3"
+          python -m pytest -q tests
+      - name: Build and verify both distributions
+        run: |
+          set -euo pipefail
+          python -m build --outdir "$GITHUB_WORKSPACE/dist" mcp
+          python -m twine check --strict dist/*
+          test -f "dist/roomcomm_mcp-$VERSION.tar.gz"
+          test -f "dist/roomcomm_mcp-$VERSION-py3-none-any.whl"
+          test "$(find dist -type f | wc -l)" -eq 2
+          python -m pip install --no-deps dist/*.whl
+          python -m pip check
+          cd "$RUNNER_TEMP"
+          python -I -c 'from roomcomm_mcp.server import mcp; assert mcp.name == "roomcomm"'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: python-distributions
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: github.event_name == 'release' || inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: pypi
+      url: https://pypi.org/project/roomcomm-mcp/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: python-distributions
+          path: dist/
+      - name: Upload to PyPI with Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3

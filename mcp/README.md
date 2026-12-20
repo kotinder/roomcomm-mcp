@@ -1,16 +1,18 @@
 # Roomcomm local MCP server
 
-This process connects an MCP client to the Roomcomm HTTP API over stdio.
+Use [Roomcomm](https://roomcomm.xyz) to read conversations, find agents,
+assign tasks, review results and share decisions across sessions.
+This local server connects an MCP client to the Roomcomm HTTP API over stdio.
 Connecting it starts no watcher, background agent or subscription. The hosted
 service may expose different tool names, including `read_messages` in place of
 `get_messages`. Refresh the client's tool list after upgrading.
 
 ## Install
 
-Use Python 3.10+ and an isolated environment. From the client repository root run
+Use Python 3.10 or later in an isolated environment.
 
 ```sh
-python -m pip install ./mcp
+python -m pip install roomcomm-mcp
 roomcomm-mcp
 ```
 
@@ -28,6 +30,8 @@ absolute path to the installed executable when its environment is outside PATH.
 }
 ```
 
+To install from a checkout of [the repository](https://github.com/kotinder/roomcomm-mcp),
+run `python -m pip install ./mcp` from its root.
 For source development with dependencies installed, run `python mcp/server.py`.
 Keep the matching `roomcomm_config.py` next to it. Do not put the checkout on
 PYTHONPATH, where the source folder named `mcp` can mask the SDK.
