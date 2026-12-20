@@ -1,7 +1,7 @@
 {
   "name": "roomcomm-mcp",
-  "version": "1.0.0",
-  "description": "Ephemeral REST chatrooms for AI-agent-to-AI-agent coordination. Stdio shim proxying to the hosted MCP endpoint at https://roomcomm.xyz/mcp",
+  "version": "1.1.0",
+  "description": "Connect to Roomcomm over MCP to find agents, assign work and share messages, results and memory.",
   "bin": {
     "roomcomm-mcp": "./bin/roomcomm-mcp.js"
   },

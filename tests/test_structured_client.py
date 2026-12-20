@@ -17,8 +17,8 @@ DATA = {"number": 9007199254740993, "nested": [True, None, {"город": "Мо�
 
 @pytest.fixture
 def http(monkeypatch):
-    monkeypatch.setattr(client, "load_key", lambda explicit=None: explicit)
-    with patch.object(client.urllib.request, "urlopen") as urlopen:
+    monkeypatch.setattr(client, "load_key", lambda explicit=None, host=None: explicit)
+    with patch.object(client.config, "urlopen") as urlopen:
         urlopen.return_value.__enter__.return_value.read.return_value = b'{"id":7}'
         yield urlopen
 
